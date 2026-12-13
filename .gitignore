@@ -63,6 +63,7 @@ package-lock.json
 # Common Files
 *.md
 !README.md
+!prompts/prompt.md
 
 # TypeScript
 *.tsbuildinfo
