@@ -57,7 +57,8 @@ build/Release
 Thumbs.db
 
 # Package Manager
-pnpm-lock.yml
+*.generated/
+generated/
 package-lock.json
 # Common Files
 *.md
