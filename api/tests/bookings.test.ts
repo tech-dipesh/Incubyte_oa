@@ -7,7 +7,6 @@ import { asha, concert, inDays, reset, signUp, signUpAdmin } from "./helpers"
 beforeEach(reset)
 afterAll(() => db.$disconnect())
 
-/** An admin, one event built from the concert fixture, and a logged-in user ready to book it. */
 async function setup(changes: Partial<typeof concert> = {}) {
   const admin = await signUpAdmin()
   const { body } = await admin.post("/api/events").send({ ...concert, ...changes })

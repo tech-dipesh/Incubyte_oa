@@ -3,7 +3,6 @@ import { fail } from "@/infra/http"
 
 const startedBy = (startsAt: Date) => startsAt.getTime() <= Temporal.Now.instant().epochMilliseconds
 
-/** Works out why a booking was refused, once the atomic seat update has already said no. */
 async function refuse(eventId: string): Promise<never> {
   const event = await db.event.findUnique({ where: { id: eventId } }) ?? fail(404, "Event not found")
   if (event.status === "cancelled") fail(409, "This event has been cancelled")
@@ -13,8 +12,9 @@ async function refuse(eventId: string): Promise<never> {
 }
 
 /**
- * Books tickets for a user. The seat check and the decrement happen in one conditional UPDATE,
- * so two people racing for the last seat can never both get it.
+* book ticket for a user
+* the seat check the decrement happen in condition update
+* two people racing for the last seat
  */
 export async function bookTickets(userId: string, eventId: string, tickets: number) {
   const booking = await db.$transaction(async (tx) => {
@@ -29,13 +29,11 @@ export async function bookTickets(userId: string, eventId: string, tickets: numb
 
 const eventSummary = { id: true, code: true, name: true, venue: true, category: true, startsAt: true, status: true } as const
 
-/** The user's own bookings, newest first, each flagged with whether it can still be cancelled. */
 export async function myBookings(userId: string) {
   const bookings = await db.booking.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, include: { event: { select: eventSummary } } })
   return bookings.map((booking) => ({ ...booking, cancellable: booking.status === "confirmed" && !startedBy(booking.event.startsAt) }))
 }
 
-/** Cancels a booking for its owner before the event starts and gives the tickets back to the event. */
 export async function cancelBooking(userId: string, bookingId: string) {
   const booking = await db.booking.findUnique({ where: { id: bookingId }, include: { event: { select: { startsAt: true } } } }) ?? fail(404, "Booking not found")
   if (booking.userId !== userId) fail(403, "You can only cancel your own bookings")

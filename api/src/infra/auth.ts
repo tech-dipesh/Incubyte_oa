@@ -18,7 +18,6 @@ export function readCookie(req: Request, name: string) {
   return typeof value === "string" ? value : undefined
 }
 
-/** Sets the access and refresh cookies together, so they always share the same flags. */
 export function setAuthCookies(res: Response, access: string, refresh: string) {
   res.cookie("access", access, { ...base, maxAge: accessMinutes * 60 * 1000 })
   res.cookie("refresh", refresh, { ...refreshCookie, maxAge: refreshDays * 24 * 60 * 60 * 1000 })
@@ -29,7 +28,6 @@ export function clearAuthCookies(res: Response) {
   res.clearCookie("refresh", refreshCookie)
 }
 
-/** Opens a session: a short-lived access JWT plus a refresh token stored only as a hash. */
 export async function startSession(res: Response, user: { id: string; role: Role }) {
   const refresh = randomBytes(32).toString("base64url")
   const expiresAt = Temporal.Now.instant().add({ hours: refreshDays * 24 }).toString()

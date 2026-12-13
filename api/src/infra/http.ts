@@ -1,7 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler } from "express"
 import { z } from "zod"
 
-/** An error that carries the HTTP status the client should see. */
 export class HttpError extends Error {
   constructor(readonly status: number, message: string) {
     super(message)
@@ -10,7 +9,6 @@ export class HttpError extends Error {
 
 export const fail = (status: number, message: string): never => { throw new HttpError(status, message) }
 
-/** Rejects a request before it reaches business logic when the body or query doesn't match the schema. */
 export const validate = (schema: z.ZodType, part: "body" | "query" = "body"): RequestHandler => (req, res, next) => {
   const parsed = schema.safeParse(req[part])
   if (!parsed.success) return void res.status(400).json({ error: z.flattenError(parsed.error) })

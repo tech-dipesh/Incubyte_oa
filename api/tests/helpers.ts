@@ -16,7 +16,6 @@ export async function signUp(details = asha) {
 
 export const ravi = { name: "Ravi Admin", email: "ravi@example.com", password: "admin-pass-42" }
 
-/** Registers a user, promotes them to admin in the database, then logs in again so the token carries the role. */
 export async function signUpAdmin() {
   await signUp(ravi)
   await db.user.update({ where: { email: ravi.email }, data: { role: "admin" } })
@@ -37,7 +36,6 @@ export const lineup = [
   { code: "JAZZ-01", name: "Jazz Night", venue: "Blue Frog, Pune", category: "concert", startsAt: inDays(20), price: 999, seats: 60 },
 ]
 
-/** Adds the whole lineup through the API, then cancels the jazz night so lists can prove they hide it. */
 export async function addLineup() {
   const admin = await signUpAdmin()
   for (const event of lineup) await admin.post("/api/events").send(event).expect(201)
